@@ -92,7 +92,7 @@ class KennelFlow_Groom_Calendar_Access {
 					$role->add_cap( $cap );
 				}
 			}
-			if ( defined( 'KENNELFLOW_GROOM_PRO_VERSION' ) && ! $role->has_cap( 'upload_files' ) ) {
+			if ( function_exists( 'ltkf_pro_features_allowed' ) && ltkf_pro_features_allowed() && ! $role->has_cap( 'upload_files' ) ) {
 				$role->add_cap( 'upload_files' );
 			}
 		}
@@ -284,7 +284,7 @@ class KennelFlow_Groom_Calendar_Access {
 			$settings = array();
 		}
 
-		if ( defined( 'KENNELFLOW_GROOM_PRO_VERSION' ) && class_exists( 'KennelFlow_Groom_Pro_REST' ) ) {
+		if ( function_exists( 'ltkf_pro_features_allowed' ) && ltkf_pro_features_allowed() && class_exists( 'KennelFlow_Groom_Pro_REST' ) ) {
 			$can_upload = current_user_can( 'upload_files' ) && current_user_can( 'edit_posts' );
 			$can_upload = (bool) apply_filters( 'kennelflow_groom_pro_calendar_session_photos_enabled', $can_upload, $settings );
 			$settings['groompro_session_photos'] = array(

@@ -1,10 +1,10 @@
 === KennelFlow Groom ===
 Contributors: brelandr
 Tags: pets, grooming, kennel, salon, calendar
-Requires at least: 6.0
-Tested up to: 6.8
+Requires at least: 6.2
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.6
+Stable tag: 0.2.7
 Text Domain: kennelflow-groom
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -12,6 +12,8 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 GroomPress for KennelFlow: grooming calendar, groomer pay, commissions, and salon settings. Requires KennelFlow Core.
 
 == Description ==
+
+**[Launch the full KennelFlow suite demo on InstaWP](https://app.instawp.io/launch?s=kennelflow&d=v2)** — temporary WordPress site with Core, Boarding, Vet, Groom, sample data, and the KennelFlow demo theme; no install on your server.
 
 **GroomPress** (KennelFlow Groom) is the grooming companion for the KennelFlow stack. It adds a **GroomPress** admin menu with a weekly grooming calendar, groomer earnings and commissions, and salon-wide settings — all built on shared **KennelFlow Core** pet records.
 
@@ -29,6 +31,12 @@ GroomPress does **not** register a public shortcode. Customer-facing pages use *
 Data stays on your site except for optional SMS delivery through your own Twilio account when enabled.
 
 == Try It Live - Preview This Plugin Instantly ==
+
+**Full KennelFlow suite (InstaWP)**
+
+[Launch KennelFlow on InstaWP](https://app.instawp.io/launch?s=kennelflow&d=v2) — explore GroomPress schedule, groomer earnings, boarding desk, vet clinic, owner portal, and sample data together. Log in as **admin** / **password** (demo owner: **demoowner** / **password**).
+
+**Groom + Core only (WordPress Playground)**
 
 Preview GroomPress in WordPress Playground: the blueprint installs **KennelFlow Core** and **KennelFlow Groom** from WordPress.org, seeds demo pets and the owner portal, and opens the **Grooming Schedule** calendar in wp-admin. Log in as **admin** / **password** (demo owner: **demoowner** / **password**).
 
@@ -83,8 +91,13 @@ Core grooming features run entirely on your site. Optional completion SMS uses *
 
 == Changelog ==
 
+= 0.2.7 =
+* Requires at least WordPress 6.2 ( `%i` placeholder support in prepared queries).
+* Compatibility: WordPress 7.2; Plugin Check — remove Tested up to from plugin header.
+
 = 0.2.6 =
 * Groom Pro session photos: pass calendar settings for all calendar viewers (not only users who can create bookings); grant groomers `upload_files` when Groom Pro is active.
+* **Live demo**: InstaWP full KennelFlow suite link in readme; **Live demo** and **Get Premium** links on the Plugins screen.
 
 = 0.2.5 =
 * Fix Staff Calendar access for vet and boarding staff: Hub calendar capability applies to groomers only (was forcing `groompress_view_calendar` on every role).
