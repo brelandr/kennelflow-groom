@@ -35,7 +35,7 @@ class KennelFlow_Groom_Admin_Calendar {
 	 * @return string
 	 */
 	public static function required_cap() {
-		return apply_filters( 'groompress_admin_calendar_capability', 'edit_posts' );
+		return apply_filters( 'groompress_admin_calendar_capability', KennelFlow_Groom_Calendar_Access::CAP_VIEW_CALENDAR );
 	}
 
 	/**

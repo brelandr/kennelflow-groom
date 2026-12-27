@@ -4,7 +4,7 @@ Tags: pets, grooming, kennel, salon, calendar
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.7
+Stable tag: 0.2.8
 Text Domain: kennelflow-groom
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -91,6 +91,9 @@ Core grooming features run entirely on your site. Optional completion SMS uses *
 
 == Changelog ==
 
+= 0.2.8 =
+* Security: Grooming calendar and earnings screens require the groomer or salon staff capability. Generic `edit_posts` no longer opens another groomer’s calendar or commission totals.
+
 = 0.2.7 =
 * Requires at least WordPress 6.2 ( `%i` placeholder support in prepared queries).
 * Compatibility: WordPress 7.2; Plugin Check — remove Tested up to from plugin header.
@@ -124,3 +127,8 @@ Core grooming features run entirely on your site. Optional completion SMS uses *
 
 = 0.1.0 =
 * Initial WordPress.org release: requires KennelFlow Core, Hub entry screen and link to Pets.
+
+== Upgrade Notice ==
+
+= 0.2.8 =
+Security update: grooming calendar and earnings require the groomer or salon staff capability.

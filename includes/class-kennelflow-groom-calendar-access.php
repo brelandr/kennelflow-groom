@@ -42,7 +42,9 @@ class KennelFlow_Groom_Calendar_Access {
 		add_filter( 'ltkf_admin_calendar_localized_settings', array( __CLASS__, 'filter_calendar_localized_settings' ), 15 );
 		add_filter( 'ltkf_permissions_managed_capabilities', array( __CLASS__, 'register_permissions_matrix_rows' ) );
 		add_filter( 'ltkf_hub_dashboard_sections', array( __CLASS__, 'filter_hub_dashboard_sections' ), 10, 3 );
+		add_filter( 'ltkf_hub_cpt_rest_allowed', array( __CLASS__, 'filter_hub_cpt_rest_allowed' ) );
 		add_filter( 'map_meta_cap', array( __CLASS__, 'map_meta_cap' ), 15, 4 );
+		add_filter( 'ltkf_rest_calendar_query_booking_kind', array( __CLASS__, 'filter_calendar_query_booking_kind' ), 10, 4 );
 		add_action( 'admin_menu', array( __CLASS__, 'trim_hub_submenus_for_groomers' ), 999 );
 		add_action( 'admin_menu', array( __CLASS__, 'register_pets_submenu' ), 15 );
 	}
@@ -111,7 +113,6 @@ class KennelFlow_Groom_Calendar_Access {
 		$caps    = array(
 			self::CAP_VIEW_CALENDAR,
 			KennelFlow_Groom_Activator::CAP_VIEW_COMMISSIONS,
-			'edit_posts',
 		);
 
 		foreach ( $caps as $cap ) {
@@ -146,7 +147,6 @@ class KennelFlow_Groom_Calendar_Access {
 		$user_id = absint( $user_id );
 		$caps    = array(
 			self::CAP_CREATE_BOOKINGS,
-			'edit_posts',
 			'manage_options',
 		);
 
@@ -239,6 +239,19 @@ class KennelFlow_Groom_Calendar_Access {
 	}
 
 	/**
+	 * Hub pet/location REST: groomers without edit_others_posts.
+	 *
+	 * @param bool $allowed Prior result.
+	 * @return bool
+	 */
+	public static function filter_hub_cpt_rest_allowed( $allowed ) {
+		if ( $allowed ) {
+			return true;
+		}
+		return self::user_can_edit_hub_pets() || current_user_can( self::CAP_VIEW_CALENDAR );
+	}
+
+	/**
 	 * KennelFlow Hub top-level menu for groomers.
 	 *
 	 * @param string $cap Default capability.
@@ -285,14 +298,14 @@ class KennelFlow_Groom_Calendar_Access {
 		}
 
 		if ( function_exists( 'ltkf_pro_features_allowed' ) && ltkf_pro_features_allowed() && class_exists( 'KennelFlow_Groom_Pro_REST' ) ) {
-			$can_upload = current_user_can( 'upload_files' ) && current_user_can( 'edit_posts' );
+			$can_upload = current_user_can( 'upload_files' ) && ( self::user_can_create_bookings() || self::user_can_view() );
 			$can_upload = (bool) apply_filters( 'kennelflow_groom_pro_calendar_session_photos_enabled', $can_upload, $settings );
 			$settings['groompro_session_photos'] = array(
 				'active'     => true,
 				'enabled'    => $can_upload,
 				'can_upload' => $can_upload,
 				'rest_ns'    => KennelFlow_Groom_Pro_REST::NS,
-				'can_edit'   => current_user_can( 'edit_posts' ),
+				'can_edit'   => self::user_can_create_bookings() || self::user_can_view(),
 			);
 			if ( ! isset( $settings['booking_session_photos'] ) || ! is_array( $settings['booking_session_photos'] ) ) {
 				$settings['booking_session_photos'] = array();
@@ -387,10 +400,18 @@ class KennelFlow_Groom_Calendar_Access {
 			return $caps;
 		}
 
+		$post_id = 0;
+		if ( ! empty( $args[0] ) && is_numeric( (string) $args[0] ) ) {
+			$post_id = absint( $args[0] );
+		}
+
 		if ( self::is_kennelflow_boarding_booking_cap( $cap ) ) {
 			if ( self::user_has_cap( $user_id, self::CAP_CREATE_BOOKINGS ) ) {
 				if ( self::is_delete_booking_cap( $cap ) ) {
 					return array( 'do_not_allow' );
+				}
+				if ( $post_id < 1 || ! self::booking_is_grooming( $post_id ) ) {
+					return $caps;
 				}
 				return array( self::CAP_CREATE_BOOKINGS );
 			}
@@ -399,11 +420,6 @@ class KennelFlow_Groom_Calendar_Access {
 
 		if ( ! in_array( $cap, array( 'read_post', 'edit_post', 'delete_post' ), true ) ) {
 			return $caps;
-		}
-
-		$post_id = 0;
-		if ( ! empty( $args[0] ) && is_numeric( (string) $args[0] ) ) {
-			$post_id = absint( $args[0] );
 		}
 
 		if ( $post_id < 1 ) {
@@ -418,6 +434,9 @@ class KennelFlow_Groom_Calendar_Access {
 		if ( 'kennelpress_booking' === $post->post_type && self::user_has_cap( $user_id, self::CAP_CREATE_BOOKINGS ) ) {
 			if ( 'delete_post' === $cap ) {
 				return array( 'do_not_allow' );
+			}
+			if ( ! self::booking_is_grooming( $post_id ) ) {
+				return $caps;
 			}
 			return array( self::CAP_CREATE_BOOKINGS );
 		}
@@ -462,6 +481,50 @@ class KennelFlow_Groom_Calendar_Access {
 	 */
 	protected static function is_delete_booking_cap( $cap ) {
 		return false !== strpos( (string) $cap, 'delete_kennelflow_boarding_booking' );
+	}
+
+	/**
+	 * Whether a booking post is a grooming booking.
+	 *
+	 * @param int $post_id Booking post ID.
+	 * @return bool
+	 */
+	protected static function booking_is_grooming( $post_id ) {
+		$post_id = absint( $post_id );
+		if ( $post_id < 1 ) {
+			return false;
+		}
+		$kind_key = class_exists( 'KennelFlow_Boarding_Post_Meta' ) ? KennelFlow_Boarding_Post_Meta::BOOKING_KIND : '_kennelpress_booking_kind';
+		$kind     = sanitize_key( (string) get_post_meta( $post_id, $kind_key, true ) );
+		return 'grooming' === $kind;
+	}
+
+	/**
+	 * Force grooming-only calendar queries for groomer-only callers.
+	 *
+	 * @param string $kind         Booking kind filter.
+	 * @param string $table        Table name.
+	 * @param string $window_start Window start.
+	 * @param string $window_end   Window end.
+	 * @return string
+	 */
+	public static function filter_calendar_query_booking_kind( $kind, $table = '', $window_start = '', $window_end = '' ) {
+		unset( $table, $window_start, $window_end );
+		if ( current_user_can( 'manage_options' ) ) {
+			return $kind;
+		}
+		if ( class_exists( 'KennelFlow_Boarding_Capabilities' ) && KennelFlow_Boarding_Capabilities::user_can_edit_bookings() ) {
+			return $kind;
+		}
+		if ( class_exists( 'KennelFlow_Vet_Capabilities' ) ) {
+			if ( current_user_can( KennelFlow_Vet_Capabilities::CAP_MANAGE_BOOKINGS ) || current_user_can( KennelFlow_Vet_Capabilities::CAP_VIEW_BOOKINGS ) ) {
+				return $kind;
+			}
+		}
+		if ( current_user_can( self::CAP_VIEW_CALENDAR ) || current_user_can( self::CAP_CREATE_BOOKINGS ) ) {
+			return 'grooming';
+		}
+		return $kind;
 	}
 
 	/**

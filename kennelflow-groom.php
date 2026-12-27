@@ -3,7 +3,7 @@
  * Plugin Name:       KennelFlow Groom
  * Plugin URI:         https://wordpress.org/plugins/kennelflow-groom/
  * Description:        GroomPress for KennelFlow: grooming calendar, groomer role, commissions, earnings, and salon settings on shared pet data.
- * Version:            0.2.7
+ * Version:            0.2.8
  * Requires at least:  6.2
  * Requires PHP:       7.4
  * Requires Plugins:   kennelflow-core
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'KENNELFLOW_GROOM_VERSION', '0.2.7' );
+define( 'KENNELFLOW_GROOM_VERSION', '0.2.8' );
 define( 'KENNELFLOW_GROOM_PLUGIN_FILE', __FILE__ );
 define( 'KENNELFLOW_GROOM_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'KENNELFLOW_GROOM_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

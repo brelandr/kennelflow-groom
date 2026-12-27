@@ -87,23 +87,52 @@ class KennelFlow_Groom_Admin_Earnings {
 			return array();
 		}
 
+		$staff_scope = 0;
+		if ( ! current_user_can( 'manage_options' ) ) {
+			$staff_scope = get_current_user_id();
+			if ( $staff_scope < 1 ) {
+				return array();
+			}
+		}
+
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Aggregated report; table from helper.
-		$sql = $wpdb->prepare(
-			"
-			SELECT
-				staff_user_id,
-				SUM( CASE WHEN status = 'pending' THEN commission_amount ELSE 0 END ) AS pending_total,
-				SUM( CASE WHEN status = 'paid' THEN commission_amount ELSE 0 END ) AS paid_total,
-				SUM( commission_amount ) AS all_total
-			FROM `{$table}`
-			WHERE created_gmt >= %s
-			AND created_gmt <= %s
-			GROUP BY staff_user_id
-			ORDER BY staff_user_id ASC
-			",
-			$start_gmt,
-			$end_gmt
-		);
+		if ( $staff_scope > 0 ) {
+			$sql = $wpdb->prepare(
+				"
+				SELECT
+					staff_user_id,
+					SUM( CASE WHEN status = 'pending' THEN commission_amount ELSE 0 END ) AS pending_total,
+					SUM( CASE WHEN status = 'paid' THEN commission_amount ELSE 0 END ) AS paid_total,
+					SUM( commission_amount ) AS all_total
+				FROM `{$table}`
+				WHERE created_gmt >= %s
+				AND created_gmt <= %s
+				AND staff_user_id = %d
+				GROUP BY staff_user_id
+				ORDER BY staff_user_id ASC
+				",
+				$start_gmt,
+				$end_gmt,
+				$staff_scope
+			);
+		} else {
+			$sql = $wpdb->prepare(
+				"
+				SELECT
+					staff_user_id,
+					SUM( CASE WHEN status = 'pending' THEN commission_amount ELSE 0 END ) AS pending_total,
+					SUM( CASE WHEN status = 'paid' THEN commission_amount ELSE 0 END ) AS paid_total,
+					SUM( commission_amount ) AS all_total
+				FROM `{$table}`
+				WHERE created_gmt >= %s
+				AND created_gmt <= %s
+				GROUP BY staff_user_id
+				ORDER BY staff_user_id ASC
+				",
+				$start_gmt,
+				$end_gmt
+			);
+		}
 		// phpcs:enable
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.PreparedSQL.NotPrepared -- Prepared above.
